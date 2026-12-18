@@ -1,0 +1,15 @@
+ip addr add 10.10.1.22/24 dev eth0
+ip route add default via 10.10.1.1
+id dupla >/dev/null 2>&1 || useradd -m -s /bin/bash dupla
+usermod -p '*' dupla
+chown -R dupla:dupla /home/dupla/.ssh
+chmod 700 /home/dupla/.ssh; chmod 600 /home/dupla/.ssh/authorized_keys
+mkdir -p /etc/ssh/sshd_config.d /run/sshd
+cat > /etc/ssh/sshd_config.d/lsor.conf <<EOT
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+AllowUsers dupla
+EOT
+ssh-keygen -A
+/usr/sbin/sshd
